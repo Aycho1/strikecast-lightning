@@ -1,0 +1,66 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/schibsted-grotesk";
+
+/* Evening storm: a dusk-blue map, a pale overcast panel, warm colour only for forecast lightning. */
+:root {
+  --radius: 0.5rem;
+  --background: #e9eef6;
+  --foreground: #18223f;
+  --card: #f7f9fc;
+  --card-foreground: #18223f;
+  --popover: #f7f9fc;
+  --popover-foreground: #18223f;
+  --primary: #1d2a4d;
+  --primary-foreground: #f2f5fb;
+  --secondary: #d8e0ee;
+  --secondary-foreground: #18223f;
+  --muted: #dce4f0;
+  --muted-foreground: #4b587a;
+  --accent: #d5deee;
+  --accent-foreground: #18223f;
+  --destructive: #a92f2a;
+  --border: #c3cee1;
+  --input: #a9b7d0;
+  --ring: #3f5fae;
+  --hit: #ffb454;
+  --missed: #7fe0ea;
+  --false-alarm: #a493c9;
+}
+
+@theme inline {
+  --font-sans: "Schibsted Grotesk Variable", sans-serif;
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  body { @apply bg-background text-foreground font-sans antialiased; }
+  h1, h2 { text-wrap: balance; }
+  ::selection { background: #1d2a4d; color: #f2f5fb; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
