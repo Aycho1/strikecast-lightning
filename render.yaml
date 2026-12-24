@@ -1,0 +1,11 @@
+# Render reads this file: New > Blueprint > pick this repository.
+services:
+  - type: web
+    name: strikecast
+    runtime: docker
+    plan: free
+    region: virginia # same region as NOAA's data bucket (AWS us-east-1)
+    healthCheckPath: /healthz
+    envVars:
+      - key: STRIKECAST_REPLAY_HOURS
+        value: "2"
