@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.venv/
+data/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.claude/
+.agents/
+.impeccable/
+skills-lock.json
+*.db
