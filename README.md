@@ -1,8 +1,12 @@
 # Strikecast
 
-Live lightning forecasts for the Americas. A small neural network reads NOAA satellite data as it arrives, gives every 28 km square a chance of lightning for the next hour, and then has each forecast scored against what the satellite actually saw.
+[![CI](https://github.com/Aycho1/strikecast-lightning/actions/workflows/ci.yml/badge.svg)](https://github.com/Aycho1/strikecast-lightning/actions/workflows/ci.yml)
+
+Real-time lightning forecasts for the Americas. A small neural network reads NOAA satellite data as it arrives, gives every 28 km square a chance of lightning for the next hour, and then has each forecast scored against what the satellite actually saw.
 
 ![The live map: forecast in orange, new flashes in white](docs/screenshot.png)
+
+**Contents:** [What it does](#what-it-does) · [Results](#results-on-days-the-model-never-saw) · [How it works](#how-it-works) · [Run it](#run-it) · [API](#api) · [Deploy](#deploy) · [Tests](#tests) · [Retrain](#retrain) · [Project layout](#project-layout) · [Limits](#limits) · [Design notes](docs/DESIGN.md)
 
 ## What it does
 
@@ -50,9 +54,13 @@ One container, no database server and no API keys. In a container held to 512 MB
 
 Hosts with free plans often wipe the disk when a service sleeps. On start-up the server reloads the last hour first, then replays the two hours before that, so the record is never empty. Replayed forecasts use only data from before their issue time, and the page says how many of them there are.
 
+[docs/DESIGN.md](docs/DESIGN.md) explains the main decisions and what each one costs.
+
 ## Run it
 
 ```bash
+git clone https://github.com/Aycho1/strikecast-lightning
+cd strikecast-lightning
 docker build -t strikecast . && docker run -p 8000:8000 strikecast
 ```
 
@@ -64,12 +72,23 @@ pip install -r requirements.txt
 uvicorn strikecast.app:create_app --factory
 ```
 
-Open http://localhost:8000.
+Open http://localhost:8000. No account or API key is needed; the server reads NOAA's public bucket directly.
 
 | Variable | Default | Meaning |
 |---|---|---|
 | `STRIKECAST_DB` | in memory | Path of the SQLite score ledger |
 | `STRIKECAST_REPLAY_HOURS` | 2 | Hours to replay at start-up |
+
+## API
+
+| Endpoint | Returns |
+|---|---|
+| `GET /api/now` | The latest forecast, the running score and the last 15 minutes of flashes |
+| `GET /api/point?lat=25.76&lon=-80.19` | The chance of lightning at one place, with its recent flashes |
+| `GET /api/check` | Hits, misses and false alarms for the newest forecast that can be checked |
+| `GET /api/stream` | Server-sent events: `flashes`, `forecast` and `scores` |
+| `GET /healthz` | Whether the feed is arriving |
+| `GET /docs` | Interactive documentation |
 
 ## Deploy
 
@@ -93,6 +112,21 @@ python training/train.py      # about 40 minutes on 4 CPU cores
 python training/evaluate.py   # scores the test days and writes model/
 ```
 
+## Project layout
+
+| Path | Contents |
+|---|---|
+| `strikecast/glm.py` | Lists, downloads and parses the satellite files |
+| `strikecast/grid.py` | The forecast grid and model inputs, shared by training and serving |
+| `strikecast/engine.py` | Rolling state, forecasts and scoring |
+| `strikecast/baseline.py` | The simple rule every forecast is compared with |
+| `strikecast/ledger.py` | The SQLite record of scores |
+| `strikecast/app.py` | Background worker, API and event stream |
+| `training/` | Download, training and evaluation scripts |
+| `model/` | The exported network and its test results |
+| `web/` | React, TypeScript and shadcn/ui interface, drawn on canvas |
+| `tests/` | Server tests; the interface's tests are in `web/src/lib/` |
+
 ## Limits
 
 - The satellite sees flashes, not ground strikes, and its position error can be several kilometres.
@@ -101,4 +135,6 @@ python training/evaluate.py   # scores the test days and writes model/
 - One training run with one random seed. The intervals above cover day-to-day variation, not retraining.
 - A portfolio project. For safety decisions, use your national weather service.
 
-Data: NOAA GOES-R Series Geostationary Lightning Mapper, public domain, via the NOAA Open Data Dissemination program.
+## Credits
+
+Lightning data: NOAA GOES-R Series Geostationary Lightning Mapper, public domain, via the [NOAA Open Data Dissemination program](https://registry.opendata.aws/noaa-goes/). Map outlines: [Natural Earth](https://www.naturalearthdata.com/), public domain, packaged by [world-atlas](https://github.com/topojson/world-atlas).
